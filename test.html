@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bağlantı testi</title></head>
+<body style="font:18px sans-serif;padding:12px;background:#fff;color:#000"><h3>Bağlantı testi</h3>
+<script>
+const R='https://dolmus-628e6-default-rtdb.europe-west1.firebasedatabase.app/rooms/test';
+const say=t=>{const p=document.createElement('p');p.textContent=t;document.body.appendChild(p)};
+async function dene(ad,url,opt){try{const r=await fetch(url,opt);say(ad+': '+r.status+' '+(await r.text()).slice(0,150))}catch(e){say(ad+': HATA '+e.name+' '+e.message)}}
+(async()=>{
+ await dene('1 Okuma',R+'.json');
+ await dene('2 Yazma',R+'/deneme.json',{method:'PUT',body:JSON.stringify({t:{'.sv':'timestamp'}})});
+ await dene('3 Silme',R+'/deneme.json',{method:'DELETE'});
+ const es=new EventSource(R+'.json');let bitti=false;
+ es.onopen=()=>{bitti=true;say('4 Canlı bağlantı: AÇILDI')};
+ es.onerror=()=>{bitti=true;say('4 Canlı bağlantı: HATA (durum '+es.readyState+')');es.close()};
+ setTimeout(()=>{if(!bitti)say('4 Canlı bağlantı: 10 saniyede cevap yok')},10000);
+})();
+</script></body></html>
